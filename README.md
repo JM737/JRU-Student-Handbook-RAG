@@ -15,7 +15,7 @@
 | **Tools** | Python, Jupyter/Google Colab, LangChain, Sentence Transformers, Chroma, Hugging Face Transformers, PyTorch, and an NVIDIA Tesla T4 GPU. |
 | **Scope** | Course activity focused on RAG, chunking, retrieval depth, evaluation proxies, and GPU inference timing. |
 
-**View the activity paper:** [Open the PDF](UnDev_Final_IEEE_Report%281%29.pdf)
+**View the activity paper:** [Open the PDF](UnDev_Final_IEEE_Report.pdf)
 
 ## Abstract
 
@@ -36,7 +36,7 @@ The notebook expects these files in `/content/knowledge_base/`:
 - `SHS-GI-2026-2027.pdf`
 - `2024-2025-COL-Student-Handbook.pdf`
 
-It also expects `TestQuestions.xlsx` at `/content/TestQuestions.xlsx`. The available workbook is named `UNDEV_RAG_TestQuestions(1).xlsx`; rename it to `TestQuestions.xlsx` or update the notebook path. These four source PDFs are available to the student, but **they are not currently included in this repository workspace**. Add them to the repository or provide them at the expected paths before rerunning the notebook. The notebook and paper are also not currently present in the repository workspace; the repository file list below identifies their source filenames and expected relative links. The workbook is available as a file, but its data could not be extracted for inspection here.
+It also expects `TestQuestions.xlsx` at `/content/TestQuestions.xlsx`. The workbook in this repository is named `UNDEV_RAG_TestQuestions.xlsx`; copy or rename it to `TestQuestions.xlsx`, or update `TEST_QUESTIONS_FILE` in the notebook. The four source PDFs are included in the repository under their filenames listed below.
 
 ## 2. Methods
 
@@ -47,7 +47,7 @@ It also expects `TestQuestions.xlsx` at `/content/TestQuestions.xlsx`. The avail
 | **Inputs** | Text and page metadata extracted from ESD, JHS, SHS, and COL policy PDFs. |
 | **Evaluation questions** | 19 questions with reference answers and difficulty labels; 3 are out of scope. The report says the question records also contain evidence identifiers. |
 | **Target (`y`)** | None; this is a generative question-answering system rather than a supervised prediction task. |
-| **Source** | Professor-provided `UNDEV_RAG_TestQuestions(1).xlsx`; four JRU policy PDFs listed above. The source PDFs are not included in this repository workspace. |
+| **Source** | Professor-provided `UNDEV_RAG_TestQuestions.xlsx`; four JRU policy PDFs listed above. |
 
 The notebook extracts PDF text page by page, filters empty extracted pages, and preserves source metadata. The report describes 158 nonempty page objects: 24 ESD, 35 JHS, 58 SHS, and 41 COL. These counts refer to loaded nonempty pages and may differ from physical PDF page counts.
 
@@ -96,7 +96,7 @@ This is a **course learning activity**, not a fully fledged research study. The 
 
 ## Reproduction
 
-Open [`UNDEV_JRU_RAG_Optimization(1).ipynb`](UNDEV_JRU_RAG_Optimization%281%29.ipynb) in Jupyter Notebook or Google Colab. Place the four policy PDFs in `/content/knowledge_base/`, and place the professor-provided workbook at `/content/TestQuestions.xlsx` (or change `TEST_QUESTIONS_FILE` in the notebook). The source PDFs are not included in this repository workspace, so they must be added before the notebook can run end to end.
+Open [`UNDEV_JRU_RAG_Optimization.ipynb`](UNDEV_JRU_RAG_Optimization.ipynb) in Jupyter Notebook or Google Colab. Place the four policy PDFs in `/content/knowledge_base/`, and place the professor-provided workbook at `/content/TestQuestions.xlsx` (or change `TEST_QUESTIONS_FILE` in the notebook). The source PDFs are included in this repository. Copy them into `/content/knowledge_base/` before running the notebook.
 
 The notebook installs its main dependencies in its first setup cell. The equivalent package list is:
 
@@ -110,13 +110,13 @@ Run the cells in order. The reported local Hugging Face GPU path requires a comp
 
 | File | Purpose / availability |
 |---|---|
-| [`UNDEV_JRU_RAG_Optimization(1).ipynb`](UNDEV_JRU_RAG_Optimization%281%29.ipynb) | Professor-provided starter notebook; **not currently present in this repository workspace**. |
-| [`UNDEV_RAG_TestQuestions(1).xlsx`](UNDEV_RAG_TestQuestions%281%29.xlsx) | Professor-provided evaluation-question workbook; available in the supplied materials, but **not currently present in this repository workspace**. |
-| [`UnDev_Final_IEEE_Report(1).pdf`](UnDev_Final_IEEE_Report%281%29.pdf) | Activity paper with methods and reported results; **not currently present in this repository workspace**. |
-| `ESD-GI-2026-2027.pdf`, `JHS-GI-2026-2027_1.pdf`, `SHS-GI-2026-2027.pdf`, `2024-2025-COL-Student-Handbook.pdf` | Source policy PDFs expected by the notebook; **not currently included in this repository workspace**. |
+| [`UNDEV_JRU_RAG_Optimization.ipynb`](UNDEV_JRU_RAG_Optimization.ipynb) | Professor-provided starter notebook. |
+| [`UNDEV_RAG_TestQuestions.xlsx`](UNDEV_RAG_TestQuestions.xlsx) | Professor-provided evaluation-question workbook. |
+| [`UnDev_Final_IEEE_Report.pdf`](UnDev_Final_IEEE_Report.pdf) | Activity paper with methods and reported results. |
+| [`ESD-GI-2026-2027.pdf`](ESD-GI-2026-2027.pdf), [`JHS-GI-2026-2027.pdf`](JHS-GI-2026-2027.pdf), [`SHS-GI-2026-2027.pdf`](SHS-GI-2026-2027.pdf), [`2024-2025-COL-Student-Handbook.pdf`](2024-2025-COL-Student-Handbook.pdf) | Source policy PDFs expected by the notebook. |
 | `README.md` | Activity overview, attribution, methods, reported results, reproduction notes, and limitations. |
 
-The relative links above are correctly encoded for the listed filenames. They will resolve on GitHub after the corresponding files are added to the repository at its root. Until then, the README marks those files as unavailable here.
+All links above use the exact filenames present in the repository root.
 
 ## Citation and academic integrity
 
@@ -125,3 +125,4 @@ Retain the attribution that the professor supplied the starter notebook and eval
 ## License
 
 No license is specified for this activity or its course materials. The notebook, evaluation workbook, and institutional documents are professor- or institution-provided materials. Obtain permission from the instructor and respect institutional document policies before redistributing or reusing them outside the intended academic context.
+
