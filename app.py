@@ -39,6 +39,11 @@ def make_retriever():
     return Chroma.from_documents(chunks, embeddings).as_retriever(search_kwargs={"k": 4})
 
 key = os.getenv("GROQ_API_KEY")
+if not key:
+    try:
+        key = st.secrets.get("GROQ_API_KEY")
+    except Exception:
+        key = None
 if not key or key == "your_groq_api_key_here":
     st.error("Set GROQ_API_KEY in your local .env file or your hosting provider's secrets.")
     st.stop()
@@ -81,3 +86,5 @@ if question:
                 answer = f"Request failed: {exc}"
         st.markdown(answer)
     st.session_state.messages.append({"role": "assistant", "content": answer})
+
+
