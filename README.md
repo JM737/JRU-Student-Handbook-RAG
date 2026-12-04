@@ -1,5 +1,13 @@
 # Development and Chunking Optimization of a RAG-Based Chatbot for JRU Student Policy Information
 
+## Try the deployed chatbot
+
+**The JRU Student Handbook Assistant is live:** [Open the chatbot](https://undev-jru-rag-chatbot.streamlit.app/)
+
+Use the deployed app to ask questions about JRU student handbooks and school guides. It retrieves relevant passages from its indexed documents and uses Groq (`openai/gpt-oss-20b`) to draft answers. The app may take a little time to wake up on its free hosting plan. Please avoid entering personal or sensitive information.
+
+This public demo is the runnable chatbot system. The notebook and paper below document the related academic activity on retrieval and chunking optimization; the notebook's reported benchmark results were produced with the earlier Llama 3.1 8B experiment, not the deployed app's GPT-OSS 20B model.
+
 > **Academic learning activity — not a full research study.** The professor provided the test-question workbook and starter notebook for this assignment. The goal was to learn retrieval-augmented generation (RAG), document chunking, retrieval, and GPU benchmarking by following the supplied workflow. The supplied code is not presented as independently authored.
 
 ## Project snapshot
