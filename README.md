@@ -10,16 +10,20 @@
 | **Algorithm(s)** | Recursive character splitting, dense semantic retrieval with cosine similarity, and top-*k* retrieval. |
 | **Data** | Four JRU policy documents (ESD, JHS, SHS, and COL); 158 nonempty extracted page objects; 19 evaluation questions, including 3 out-of-scope questions. The question workbook is professor-provided. |
 | **Target** | No supervised prediction target. The system generates answers grounded in retrieved policy passages. |
-| **Workflow** | Extract PDFs, split text into chunks, embed with `all-MiniLM-L6-v2`, index in Chroma, retrieve top-*k* passages, generate answers with Llama 3.1 8B, and compare seven configurations. |
+| **Workflow** | Extract PDFs, split text into chunks, embed with `all-MiniLM-L6-v2`, index in Chroma, retrieve top-*k* passages, and generate answers through Groq. The project originally used Llama 3.1 8B; because self-hosting its large model required compute resources beyond the project budget, inference was changed to Groq-hosted `openai/gpt-oss-20b`. |
 | **Reported results** | Configuration B (800-character chunks, 100-character target overlap, *k*=3) recorded a quality–latency balance score of 0.980, indexed 536 chunks in 2.082 s, and averaged 10.973 s per response. These are reported experimental results, not independently validated accuracy. |
 | **Tools** | Python, Jupyter/Google Colab, LangChain, Sentence Transformers, Chroma, Hugging Face Transformers, PyTorch, and an NVIDIA Tesla T4 GPU. |
 | **Scope** | Course activity focused on RAG, chunking, retrieval depth, evaluation proxies, and GPU inference timing. |
 
 **View the activity paper:** [Open the PDF](UnDev_Final_IEEE_Report.pdf)
 
+## Model choice and hosting constraint
+
+The project originally used **Llama 3.1 8B Instruct**. Running an 8-billion-parameter model requires suitable GPU/compute resources, and the project had no budget to host that model for a public demo. To make inference feasible without managing paid model-serving infrastructure, the notebook was changed to call Groq-hosted **`openai/gpt-oss-20b`**. This is a different model, not a smaller or identical version of Llama 3.1 8B. The paper’s recorded benchmark results remain tied to the original Llama 3.1 8B experiment; they should not be attributed to GPT-OSS 20B.
+
 ## Abstract
 
-This activity examined a retrieval-augmented generation chatbot for answering questions from Jose Rizal University (JRU) school policy documents. The workflow used four school-level documents, 19 test questions, recursive character splitting, `all-MiniLM-L6-v2` embeddings, Chroma vector storage, and a locally run quantized Llama 3.1 8B model. Seven chunk-size, overlap, and retrieval-depth configurations were compared. The report identifies 800-character chunks, 100-character target overlap, and top-*k*=3 as the leading quality–latency balance under its chosen heuristic. The professor provided the starter notebook and test-question workbook. Reported measurements are instructional outcomes from one experimental session; incomplete evidence mappings in the scoring workflow mean they should not be interpreted as validated accuracy or perfect retrieval.
+This activity examined a retrieval-augmented generation chatbot for answering questions from Jose Rizal University (JRU) school policy documents. The workflow used four school-level documents, 19 test questions, recursive character splitting, `all-MiniLM-L6-v2` embeddings, and Chroma vector storage. The original experiment used locally run, quantized Llama 3.1 8B. Because the project had no budget to host the compute required for a public demo, the notebook was changed to use Groq-hosted `openai/gpt-oss-20b`. This is a different model and did not produce the paper’s benchmark results. Seven chunk-size, overlap, and retrieval-depth configurations were compared. The report identifies 800-character chunks, 100-character target overlap, and top-*k*=3 as the leading quality–latency balance under its chosen heuristic. The professor provided the starter notebook and test-question workbook. Reported measurements are instructional outcomes from one experimental session; incomplete evidence mappings in the scoring workflow mean they should not be interpreted as validated accuracy or perfect retrieval.
 
 ## 1. Introduction
 
@@ -57,7 +61,7 @@ The notebook extracts PDF text page by page, filters empty extracted pages, and 
 2. Extract text from the PDFs and split each page using `RecursiveCharacterTextSplitter`.
 3. Embed chunks with normalized `all-MiniLM-L6-v2` vectors and store them in Chroma using cosine distance.
 4. Rebuild the index for each of seven configurations; retrieve the top 3 or 5 passages and provide their source metadata to the generator.
-5. Generate answers using Llama 3.1 8B Instruct, with four-bit NF4 quantization in the reported GPU run.
+5. The original reported experiment generated answers using Llama 3.1 8B Instruct with four-bit NF4 quantization on a GPU. For the current notebook, generation requests go to Groq-hosted `openai/gpt-oss-20b` because the project had no budget to host the original model. This replacement model is not the source of the reported results.
 6. Perform one warm-up and three timed repetitions per question and configuration; summarize response timings and the notebook's automatic quality proxies.
 
 The tested matrix included a 1000/200/*k*=3 baseline, a 1000/100/*k*=3 low-overlap run, A (400/50/3), B (800/100/3), C (1200/150/3), D (800/200/3), and E (800/100/5). Chunk sizes and overlaps are character counts; overlap is a target setting.
@@ -98,13 +102,13 @@ This is a **course learning activity**, not a fully fledged research study. The 
 
 Open [`UNDEV_JRU_RAG_Optimization.ipynb`](UNDEV_JRU_RAG_Optimization.ipynb) in Jupyter Notebook or Google Colab. Place the four policy PDFs in `/content/knowledge_base/`, and place the professor-provided workbook at `/content/TestQuestions.xlsx` (or change `TEST_QUESTIONS_FILE` in the notebook). The source PDFs are included in this repository. Copy them into `/content/knowledge_base/` before running the notebook.
 
-The notebook installs its main dependencies in its first setup cell. The equivalent package list is:
+The notebook installs its main dependencies in its first setup cell. Groq serves GPT-OSS 20B remotely, so the generator is not downloaded to or hosted by the notebook runtime. This avoids the project having to pay for its own model-hosting compute, subject to Groq account availability and rate limits. The equivalent package list is:
 
 ```bash
-pip install transformers accelerate bitsandbytes sentence-transformers langchain-community langchain-text-splitters langchain-huggingface langchain-chroma chromadb pypdf docx2txt openpyxl pandas groq
+pip install sentence-transformers langchain-community langchain-text-splitters langchain-huggingface langchain-chroma chromadb pypdf docx2txt openpyxl pandas groq
 ```
 
-Run the cells in order. The reported local Hugging Face GPU path requires a compatible GPU runtime and may require a Hugging Face token for model access. A Groq API key is required only if using the notebook's Groq backend. To reproduce the paper's GPU experiment, use a GPU runtime and the notebook's recorded experiment matrix. Exact results are not guaranteed across runtime environments.
+Run the cells in order. Add a `GROQ_API_KEY` secret in Google Colab (or set it as an environment variable) before running the model setup cell; do not place the key in the notebook or commit it to GitHub. Groq API access is subject to current model availability and account rate limits. The paper's recorded benchmark results were generated with the earlier local Llama 3.1 8B setup; changing to `openai/gpt-oss-20b` does not reproduce those model timings or outputs. The notebook's repeated seven-configuration experiment can consume API quota, so for a public demo, run only selected questions/configurations.
 
 ## Repository files
 
