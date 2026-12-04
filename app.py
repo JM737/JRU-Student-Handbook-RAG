@@ -28,11 +28,11 @@ if "messages" not in st.session_state:
 
 st.markdown("""
 <style>
-:root { --navy: #12315f; --navy-dark: #0d2345; --gold: #e2b43b; --ink: #172235; --muted: #526176; --line: #d9e1ec; }
-[data-testid="stAppViewContainer"] { background: #f6f8fc; color: var(--ink); }
-[data-testid="stHeader"] { background: rgba(246,248,252,.94); }
+:root { --navy: #8fb7f0; --navy-dark: #071629; --gold: #e2b43b; --ink: #e8eef8; --muted: #b8c5d8; --line: #2a3c54; }
+[data-testid="stAppViewContainer"] { background: #0b1220; color: var(--ink); }
+[data-testid="stHeader"] { background: rgba(11,18,32,.94); }
 .block-container { max-width: 940px; padding-top: 1.6rem; padding-bottom: 6rem; }
-[data-testid="stSidebar"] { background: #edf2f8; border-right: 1px solid var(--line); }
+[data-testid="stSidebar"] { background: #111c2d; border-right: 1px solid var(--line); }
 [data-testid="stSidebar"] * { color: var(--ink); }
 [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: var(--navy); }
 .hero { background: linear-gradient(120deg,var(--navy-dark),#214e83); color:#fff; padding:1.55rem 1.8rem; border-radius:18px; border-bottom:5px solid var(--gold); margin:0 0 1.5rem; box-shadow:0 10px 26px rgba(13,35,69,.12); }
@@ -40,15 +40,15 @@ st.markdown("""
 .hero p { color:#e7eef9 !important; margin:0; font-size:1rem; }
 h2, h3 { color:var(--navy); }
 p, label, [data-testid="stCaptionContainer"] { color:var(--muted); }
-[data-testid="stChatMessage"] { background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:.85rem 1rem; box-shadow:0 3px 12px rgba(21,41,71,.04); }
+[data-testid="stChatMessage"] { background:#152235; color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:.85rem 1rem; box-shadow:0 3px 12px rgba(21,41,71,.04); }
 [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li { color:var(--ink); }
-[data-testid="stChatInput"] { background:#fff; border:1px solid #bdcadd; border-radius:14px; }
+[data-testid="stChatInput"] { background:#152235; border:1px solid #bdcadd; border-radius:14px; }
 [data-testid="stChatInput"] textarea { color:var(--ink) !important; }
 [data-testid="stChatInput"] textarea::placeholder { color:#68778b !important; opacity:1; }
-[data-testid="stSelectbox"] div[data-baseweb="select"] > div { background:#fff; border-color:#bdcadd; color:var(--ink); }
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div { background:#152235; border-color:#3b506b; color:var(--ink); }
 [data-testid="stSelectbox"] input { color:var(--ink); }
-[data-testid="stButton"] button { background:#fff; color:var(--navy); border:1px solid #cbd6e4; border-radius:12px; min-height:3.2rem; font-weight:600; transition:all .16s ease; }
-[data-testid="stButton"] button:hover { background:#edf3fb; border-color:var(--navy); color:var(--navy-dark); transform:translateY(-1px); }
+[data-testid="stButton"] button { background:#17263b; color:#e8eef8; border:1px solid #3b506b; border-radius:12px; min-height:3.2rem; font-weight:600; transition:all .16s ease; }
+[data-testid="stButton"] button:hover { background:#233a59; border-color:#8fb7f0; color:#fff; transform:translateY(-1px); }
 [data-testid="stButton"] button:focus { box-shadow:0 0 0 3px rgba(18,49,95,.18); }
 [data-testid="stAlert"] p { color:inherit; }
 @media (max-width:640px) { .block-container { padding:1rem 1rem 5rem; } .hero { padding:1.2rem; border-radius:14px; } }
@@ -160,4 +160,5 @@ if question:
                 answer = f"The request could not be completed: {exc}"
         st.markdown(answer)
     st.session_state.messages.append({"role": "assistant", "content": answer})
+
 
