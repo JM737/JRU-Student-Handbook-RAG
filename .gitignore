@@ -1,3 +1,11 @@
+# Python cache and local secrets
+__pycache__/
+*.py[cod]
 .env
 .env.*
 !.env.example
+
+# Local index and virtual environments
+.chroma/
+venv/
+.venv/
