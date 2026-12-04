@@ -35,9 +35,9 @@ st.markdown("""
 [data-testid="stSidebar"] { background: #111c2d; border-right: 1px solid var(--line); }
 [data-testid="stSidebar"] * { color: var(--ink); }
 [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: var(--navy); }
-.hero { position:relative; overflow:hidden; background:linear-gradient(115deg,#071629 0%,#12345d 58%,#1e4774 100%); color:#fff; padding:1.6rem 1.9rem 1.5rem; border-radius:14px; border:1px solid #35577e; border-bottom:4px solid var(--gold); margin:0 0 1.5rem; box-shadow:0 12px 28px rgba(0,0,0,.22); }
+.hero { position:relative; overflow:hidden; background:linear-gradient(115deg,#071629 0%,#12345d 58%,#1e4774 100%); color:#fff; padding:2rem 1.9rem 1.5rem !important; border-radius:14px; border:1px solid #35577e; border-bottom:4px solid var(--gold); margin:0 0 1.5rem; box-shadow:0 12px 28px rgba(0,0,0,.22); }
 .hero:before { content:""; position:absolute; right:-35px; top:-70px; width:220px; height:220px; border:1px solid rgba(255,255,255,.12); border-radius:50%; box-shadow:0 0 0 24px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.02); }
-.hero-brand { color:#e6bd58; text-transform:uppercase; letter-spacing:.16em; font-size:.72rem; font-weight:700; margin:0 0 .45rem; }
+.hero-brand { color:#e6bd58; text-transform:uppercase; letter-spacing:.16em; font-size:.72rem; line-height:1.5; display:block; font-weight:700; margin:.15rem 0 .55rem; }
 .hero h1 { color:#fff !important; font-size:clamp(1.55rem,3vw,2.05rem); margin:0 0 .4rem; letter-spacing:-.02em; }
 .hero p { color:#e7eef9 !important; margin:0; font-size:1rem; }
 h2, h3 { color:var(--navy); }
@@ -169,6 +169,7 @@ if question:
                 answer = f"The request could not be completed: {exc}"
         st.markdown(answer)
     st.session_state.messages.append({"role": "assistant", "content": answer})
+
 
 
 
