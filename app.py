@@ -21,7 +21,7 @@ LEVEL_TAGS = {
 }
 load_dotenv(ROOT / ".env")
 
-st.set_page_config(page_title="JRU Student Handbook Assistant", page_icon="📚", layout="centered")
+st.set_page_config(page_title="JRU Student Handbook Assistant", page_icon="JRU", layout="centered")
 
 if "messages" not in st.session_state:
     st.session_state.messages = []
@@ -35,7 +35,9 @@ st.markdown("""
 [data-testid="stSidebar"] { background: #111c2d; border-right: 1px solid var(--line); }
 [data-testid="stSidebar"] * { color: var(--ink); }
 [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: var(--navy); }
-.hero { background: linear-gradient(120deg,var(--navy-dark),#214e83); color:#fff; padding:1.55rem 1.8rem; border-radius:18px; border-bottom:5px solid var(--gold); margin:0 0 1.5rem; box-shadow:0 10px 26px rgba(13,35,69,.12); }
+.hero { position:relative; overflow:hidden; background:linear-gradient(115deg,#071629 0%,#12345d 58%,#1e4774 100%); color:#fff; padding:1.6rem 1.9rem 1.5rem; border-radius:14px; border:1px solid #35577e; border-bottom:4px solid var(--gold); margin:0 0 1.5rem; box-shadow:0 12px 28px rgba(0,0,0,.22); }
+.hero:before { content:""; position:absolute; right:-35px; top:-70px; width:220px; height:220px; border:1px solid rgba(255,255,255,.12); border-radius:50%; box-shadow:0 0 0 24px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.02); }
+.hero-brand { color:#e6bd58; text-transform:uppercase; letter-spacing:.16em; font-size:.72rem; font-weight:700; margin:0 0 .45rem; }
 .hero h1 { color:#fff !important; font-size:clamp(1.55rem,3vw,2.05rem); margin:0 0 .4rem; letter-spacing:-.02em; }
 .hero p { color:#e7eef9 !important; margin:0; font-size:1rem; }
 h2, h3 { color:var(--navy); }
@@ -53,12 +55,19 @@ p, label, [data-testid="stCaptionContainer"] { color:var(--muted); }
 [data-testid="stAlert"] p { color:inherit; }
 @media (max-width:640px) { .block-container { padding:1rem 1rem 5rem; } .hero { padding:1.2rem; border-radius:14px; } }
 </style>
-<div class="hero"><h1>📚 JRU Student Handbook Assistant</h1><p>Clear answers from JRU handbooks, guides, and academic calendars.</p></div>
+<div class="hero"><div class="hero-brand">JOSE RIZAL UNIVERSITY | STUDENT SERVICES</div><h1>Student Handbook Assistant</h1><p>Find guidance in official JRU handbooks, student guides, and academic calendars.</p></div>
 """, unsafe_allow_html=True)
 
 with st.sidebar:
     st.markdown("## Find answers")
-    selected_level = st.selectbox("Search in", LEVELS)
+    selected_level = st.selectbox("Search in", LEVELS, index=0)
+    st.markdown("### Available handbooks")
+    visible_docs = sorted(p.name for p in DOCS_DIR.glob("*.pdf")) if DOCS_DIR.exists() else []
+    if visible_docs:
+        for doc_name in visible_docs:
+            st.caption("- " + doc_name)
+    else:
+        st.caption("No handbook PDFs found in the deployed documents folder.")
     st.markdown("---")
     st.markdown("### How it works")
     st.caption("Your question is matched with relevant handbook passages. Answers include the source document and page when available.")
@@ -160,5 +169,9 @@ if question:
                 answer = f"The request could not be completed: {exc}"
         st.markdown(answer)
     st.session_state.messages.append({"role": "assistant", "content": answer})
+
+
+
+
 
 
