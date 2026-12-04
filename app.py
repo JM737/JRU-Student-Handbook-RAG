@@ -21,23 +21,39 @@ LEVEL_TAGS = {
 }
 load_dotenv(ROOT / ".env")
 
-st.set_page_config(page_title="JRU Handbook Assistant", page_icon="📚", layout="centered")
+st.set_page_config(page_title="JRU Student Handbook Assistant", page_icon="📚", layout="centered")
+
+if "messages" not in st.session_state:
+    st.session_state.messages = []
+
 st.markdown("""
 <style>
-:root { --jru-navy: #102a56; --jru-gold: #e2b53f; }
-[data-testid="stAppViewContainer"] { background: #f5f7fb; }
-[data-testid="stHeader"] { background: rgba(245,247,251,.9); }
-.block-container { max-width: 900px; padding-top: 2rem; padding-bottom: 6rem; }
-.hero { background: linear-gradient(120deg,#102a56,#1b477b); color:white; padding:1.6rem 1.8rem; border-radius:18px; border-bottom:5px solid #e2b53f; margin-bottom:1.1rem; }
-.hero h1 { color:white; font-size:2rem; margin:0 0 .35rem 0; }
-.hero p { color:#e4ebf7; margin:0; }
-[data-testid="stChatMessage"] { background:white; border:1px solid #e3e8f0; border-radius:14px; padding:.9rem 1rem; }
-[data-testid="stChatInput"] { border-color:#cbd5e1; }
-[data-testid="stSidebar"] { background:#eef2f8; }
-button[kind="secondary"] { border-color:#d7dee9; }
-.source-note { color:#43536a; font-size:.88rem; border-left:3px solid #e2b53f; padding:.35rem .65rem; margin:.3rem 0; background:#f8fafc; border-radius:4px; }
+:root { --navy: #12315f; --navy-dark: #0d2345; --gold: #e2b43b; --ink: #172235; --muted: #526176; --line: #d9e1ec; }
+[data-testid="stAppViewContainer"] { background: #f6f8fc; color: var(--ink); }
+[data-testid="stHeader"] { background: rgba(246,248,252,.94); }
+.block-container { max-width: 940px; padding-top: 1.6rem; padding-bottom: 6rem; }
+[data-testid="stSidebar"] { background: #edf2f8; border-right: 1px solid var(--line); }
+[data-testid="stSidebar"] * { color: var(--ink); }
+[data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: var(--navy); }
+.hero { background: linear-gradient(120deg,var(--navy-dark),#214e83); color:#fff; padding:1.55rem 1.8rem; border-radius:18px; border-bottom:5px solid var(--gold); margin:0 0 1.5rem; box-shadow:0 10px 26px rgba(13,35,69,.12); }
+.hero h1 { color:#fff !important; font-size:clamp(1.55rem,3vw,2.05rem); margin:0 0 .4rem; letter-spacing:-.02em; }
+.hero p { color:#e7eef9 !important; margin:0; font-size:1rem; }
+h2, h3 { color:var(--navy); }
+p, label, [data-testid="stCaptionContainer"] { color:var(--muted); }
+[data-testid="stChatMessage"] { background:#fff; color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:.85rem 1rem; box-shadow:0 3px 12px rgba(21,41,71,.04); }
+[data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li { color:var(--ink); }
+[data-testid="stChatInput"] { background:#fff; border:1px solid #bdcadd; border-radius:14px; }
+[data-testid="stChatInput"] textarea { color:var(--ink) !important; }
+[data-testid="stChatInput"] textarea::placeholder { color:#68778b !important; opacity:1; }
+[data-testid="stSelectbox"] div[data-baseweb="select"] > div { background:#fff; border-color:#bdcadd; color:var(--ink); }
+[data-testid="stSelectbox"] input { color:var(--ink); }
+[data-testid="stButton"] button { background:#fff; color:var(--navy); border:1px solid #cbd6e4; border-radius:12px; min-height:3.2rem; font-weight:600; transition:all .16s ease; }
+[data-testid="stButton"] button:hover { background:#edf3fb; border-color:var(--navy); color:var(--navy-dark); transform:translateY(-1px); }
+[data-testid="stButton"] button:focus { box-shadow:0 0 0 3px rgba(18,49,95,.18); }
+[data-testid="stAlert"] p { color:inherit; }
+@media (max-width:640px) { .block-container { padding:1rem 1rem 5rem; } .hero { padding:1.2rem; border-radius:14px; } }
 </style>
-<div class="hero"><h1>📚 JRU Student Handbook Assistant</h1><p>Get clear answers from JRU handbooks, guides, and academic calendars.</p></div>
+<div class="hero"><h1>📚 JRU Student Handbook Assistant</h1><p>Clear answers from JRU handbooks, guides, and academic calendars.</p></div>
 """, unsafe_allow_html=True)
 
 with st.sidebar:
@@ -45,13 +61,12 @@ with st.sidebar:
     selected_level = st.selectbox("Search in", LEVELS)
     st.markdown("---")
     st.markdown("### How it works")
-    st.caption("Your question is matched with relevant handbook passages. The assistant answers from those passages and shows the source pages.")
+    st.caption("Your question is matched with relevant handbook passages. Answers include the source document and page when available.")
     if st.button("Clear conversation", use_container_width=True):
         st.session_state.messages = []
         st.rerun()
     st.markdown("---")
     st.caption("For important decisions, confirm details against the cited official handbook.")
-
 @st.cache_resource(show_spinner="Preparing the handbook search index…")
 def make_vectorstore():
     documents = []
@@ -145,3 +160,4 @@ if question:
                 answer = f"The request could not be completed: {exc}"
         st.markdown(answer)
     st.session_state.messages.append({"role": "assistant", "content": answer})
+
