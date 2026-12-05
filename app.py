@@ -12,6 +12,8 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_chroma import Chroma
 
+from handbook_lookup import answer_university_president
+
 ROOT = Path(__file__).parent
 DOCS_DIR = ROOT / "documents"
 MODEL = "openai/gpt-oss-20b"
@@ -132,7 +134,7 @@ with st.sidebar:
     st.caption("Your question is matched with relevant handbook passages. Answers include the source document and page when available.")
     st.caption("For important decisions, confirm details against the cited official handbook.")
 @st.cache_resource(show_spinner="Preparing the handbook search index…")
-def make_vectorstore():
+def prepare_handbook_search():
     documents = []
     if not DOCS_DIR.exists():
         raise RuntimeError(f"Document folder not found: {DOCS_DIR}")
@@ -154,7 +156,37 @@ def make_vectorstore():
         raise RuntimeError("No readable PDF, TXT, or MD files found in documents/.")
     chunks = RecursiveCharacterTextSplitter(chunk_size=800, chunk_overlap=100).split_documents(documents)
     embeddings = HuggingFaceEmbeddings(model_name="sentence-transformers/all-MiniLM-L6-v2", encode_kwargs={"normalize_embeddings": True})
-    return Chroma.from_documents(chunks, embeddings)
+    return Chroma.from_documents(chunks, embeddings), documents
+
+
+def answer_from_retrieval(question, selected_level, vectorstore, key):
+    if selected_level == "All handbooks":
+        # Search each source so repeated passages cannot crowd out other handbooks.
+        handbook_sources = sorted(
+            path.name
+            for path in DOCS_DIR.rglob("*")
+            if path.is_file() and path.suffix.lower() in {".pdf", ".txt", ".md"}
+        )
+        docs = []
+        for source in handbook_sources:
+            docs.extend(vectorstore.similarity_search(question, k=4, filter={"source": source}))
+    else:
+        docs = vectorstore.similarity_search(question, k=4, filter={"level": selected_level})
+
+    if not docs:
+        return "I couldn't find relevant passages in the selected handbook. Try another document filter or choose All handbooks."
+
+    context = "\n\n".join(f"[Source: {d.metadata.get('source', 'document')}, page {int(d.metadata.get('page', 0)) + 1}]\n{d.page_content}" for d in docs)
+    response = Groq(api_key=key).chat.completions.create(
+        model=MODEL, temperature=0, max_completion_tokens=700,
+        messages=[
+            {"role": "system", "content": "You are a JRU student handbook assistant. Answer using only the supplied context. For questions about who holds a role, check administration or officer lists and pair each title with the adjacent person's name. If the context supports an answer, answer directly; if unsupported, say you could not find the answer in the available documents. Be clear and concise."},
+            {"role": "user", "content": f"Question: {question}\n\nRetrieved context:\n{context}"},
+        ],
+    )
+    answer = response.choices[0].message.content or "I could not produce an answer from the available documents."
+    sources = sorted({f"{d.metadata.get('source', 'document')} · page {int(d.metadata.get('page', 0)) + 1}" for d in docs})
+    return answer + "\n\n**Sources**\n" + "\n".join(f"- {source}" for source in sources)
 
 key = os.getenv("GROQ_API_KEY")
 if not key:
@@ -167,7 +199,7 @@ if not key or key == "your_groq_api_key_here":
     st.stop()
 
 try:
-    vectorstore = make_vectorstore()
+    vectorstore, handbook_documents = prepare_handbook_search()
 except Exception as exc:
     st.error(f"Could not prepare the document search index: {exc}")
     st.stop()
@@ -206,41 +238,11 @@ if question:
     with st.chat_message("assistant"):
         with st.spinner("Searching JRU documents…"):
             try:
+                answer = None
                 if selected_level == "All handbooks":
-                    # A global top-4 search can let repeated passages from one
-                    # handbook crowd out useful evidence in another. Search each
-                    # source independently to preserve the coverage users get when
-                    # they select handbooks one at a time.
-                    handbook_sources = sorted(
-                        path.name
-                        for path in DOCS_DIR.rglob("*")
-                        if path.is_file() and path.suffix.lower() in {".pdf", ".txt", ".md"}
-                    )
-                    docs = []
-                    for source in handbook_sources:
-                        docs.extend(
-                            vectorstore.similarity_search(
-                                question, k=4, filter={"source": source}
-                            )
-                        )
-                else:
-                    docs = vectorstore.similarity_search(
-                        question, k=4, filter={"level": selected_level}
-                    )
-                if not docs:
-                    answer = "I couldn't find relevant passages in the selected handbook. Try another document filter or choose All handbooks."
-                else:
-                    context = "\n\n".join(f"[Source: {d.metadata.get('source', 'document')}, page {int(d.metadata.get('page', 0)) + 1}]\n{d.page_content}" for d in docs)
-                    response = Groq(api_key=key).chat.completions.create(
-                        model=MODEL, temperature=0, max_completion_tokens=700,
-                        messages=[
-                            {"role": "system", "content": "You are a JRU student handbook assistant. Answer using only the supplied context. For questions about who holds a role, check administration or officer lists and pair each title with the adjacent person's name. If the context supports an answer, answer directly; if unsupported, say you could not find the answer in the available documents. Be clear and concise."},
-                            {"role": "user", "content": f"Question: {question}\n\nRetrieved context:\n{context}"},
-                        ],
-                    )
-                    answer = response.choices[0].message.content or "I could not produce an answer from the available documents."
-                    sources = sorted({f"{d.metadata.get('source', 'document')} · page {int(d.metadata.get('page', 0)) + 1}" for d in docs})
-                    answer += "\n\n**Sources**\n" + "\n".join(f"- {source}" for source in sources)
+                    answer = answer_university_president(question, handbook_documents)
+                if answer is None:
+                    answer = answer_from_retrieval(question, selected_level, vectorstore, key)
             except Exception as exc:
                 answer = f"The request could not be completed: {exc}"
         st.markdown(answer)
