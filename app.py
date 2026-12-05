@@ -1,4 +1,5 @@
 import os
+from html import escape
 from pathlib import Path
 
 import streamlit as st
@@ -35,6 +36,17 @@ st.markdown("""
 [data-testid="stSidebar"] { background: #111c2d; border-right: 1px solid var(--line); }
 [data-testid="stSidebar"] * { color: var(--ink); }
 [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { color: var(--navy); }
+/* Keep the handbook controls readable while reducing the sidebar's vertical footprint. */
+[data-testid="stSidebar"] [data-testid="stVerticalBlock"] { gap: .55rem; }
+[data-testid="stSidebar"] .block-container { padding-top: .8rem; padding-bottom: .8rem; }
+[data-testid="stSidebar"] h2 { margin: .2rem 0 .1rem; font-size: 1.15rem; }
+[data-testid="stSidebar"] h3 { margin: .15rem 0 0; font-size: 1rem; }
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] p { margin-bottom: .25rem; line-height: 1.45; }
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"] { margin: 0; }
+[data-testid="stSidebar"] hr { margin: .35rem 0; }
+[data-testid="stSidebar"] [data-testid="stButton"] button { min-height: 2.55rem; padding: .45rem .7rem; }
+.handbook-list { display:grid; gap:.38rem; margin:.05rem 0 .2rem; color:#b8c5d8; font-size:.82rem; line-height:1.35; }
+.handbook-list div { overflow-wrap:anywhere; }
 .hero { position:relative; overflow:hidden; background:linear-gradient(115deg,#071629 0%,#12345d 58%,#1e4774 100%); color:#fff; padding:2rem 1.9rem 1.5rem !important; border-radius:14px; border:1px solid #35577e; border-bottom:4px solid var(--gold); margin:0 0 1.5rem; box-shadow:0 12px 28px rgba(0,0,0,.22); }
 .hero:before { content:""; position:absolute; right:-35px; top:-70px; width:220px; height:220px; border:1px solid rgba(255,255,255,.12); border-radius:50%; box-shadow:0 0 0 24px rgba(255,255,255,.025),0 0 0 48px rgba(255,255,255,.02); }
 .hero-brand { color:#e6bd58; text-transform:uppercase; letter-spacing:.16em; font-size:.72rem; line-height:1.5; display:block; font-weight:700; margin:.15rem 0 .55rem; }
@@ -67,8 +79,8 @@ with st.sidebar:
     st.markdown("### Available handbooks")
     visible_docs = sorted(p.name for p in DOCS_DIR.glob("*.pdf")) if DOCS_DIR.exists() else []
     if visible_docs:
-        for doc_name in visible_docs:
-            st.caption("- " + doc_name)
+        handbook_items = "".join(f"<div>• &nbsp;{escape(doc_name)}</div>" for doc_name in visible_docs)
+        st.markdown(f'<div class="handbook-list">{handbook_items}</div>', unsafe_allow_html=True)
     else:
         st.caption("No handbook PDFs found in the deployed documents folder.")
     st.markdown("---")
