@@ -1,4 +1,6 @@
 import os
+import time
+import uuid
 from html import escape
 from pathlib import Path
 
@@ -24,8 +26,21 @@ load_dotenv(ROOT / ".env")
 
 st.set_page_config(page_title="JRU Student Handbook Assistant", page_icon="JRU", layout="centered")
 
-if "messages" not in st.session_state:
-    st.session_state.messages = []
+if "conversations" not in st.session_state:
+    first_chat_id = uuid.uuid4().hex
+    st.session_state.conversations = [{
+        "id": first_chat_id,
+        "title": "New chat",
+        "messages": [],
+        "updated_at": time.time(),
+    }]
+    st.session_state.current_chat_id = first_chat_id
+
+def active_conversation():
+    return next(
+        chat for chat in st.session_state.conversations
+        if chat["id"] == st.session_state.current_chat_id
+    )
 
 st.markdown("""
 <style>
@@ -45,6 +60,7 @@ st.markdown("""
 [data-testid="stSidebar"] [data-testid="stCaptionContainer"] { margin: 0; }
 [data-testid="stSidebar"] hr { margin: .35rem 0; }
 [data-testid="stSidebar"] [data-testid="stButton"] button { min-height: 2.55rem; padding: .45rem .7rem; }
+[data-testid="stSidebar"] [data-testid="stButton"] button { text-align:left; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .handbook-list { display:grid; gap:.38rem; margin:.05rem 0 .2rem; color:#b8c5d8; font-size:.82rem; line-height:1.35; }
 .handbook-list div { overflow-wrap:anywhere; }
 .hero { position:relative; overflow:hidden; background:linear-gradient(115deg,#071629 0%,#12345d 58%,#1e4774 100%); color:#fff; padding:2rem 1.9rem 1.5rem !important; border-radius:14px; border:1px solid #35577e; border-bottom:4px solid var(--gold); margin:0 0 1.5rem; box-shadow:0 12px 28px rgba(0,0,0,.22); }
@@ -74,6 +90,36 @@ p, label, [data-testid="stCaptionContainer"] { color:var(--muted); }
 """, unsafe_allow_html=True)
 
 with st.sidebar:
+    st.markdown("## Chats")
+    if st.button("＋  New chat", use_container_width=True, type="primary", key="new_chat"):
+        chat_id = uuid.uuid4().hex
+        st.session_state.conversations.append({
+            "id": chat_id,
+            "title": "New chat",
+            "messages": [],
+            "updated_at": time.time(),
+        })
+        st.session_state.current_chat_id = chat_id
+        st.rerun()
+
+    previous_chats = sorted(
+        (chat for chat in st.session_state.conversations if chat["messages"]),
+        key=lambda chat: chat["updated_at"],
+        reverse=True,
+    )
+    if previous_chats:
+        for chat in previous_chats:
+            label = chat["title"]
+            if len(label) > 34:
+                label = label[:31].rstrip() + "..."
+            if chat["id"] == st.session_state.current_chat_id:
+                label = "* " + label
+            if st.button(label, key=f"open_chat_{chat['id']}", use_container_width=True):
+                st.session_state.current_chat_id = chat["id"]
+                st.rerun()
+    else:
+        st.caption("Your previous chats will appear here.")
+    st.markdown("---")
     st.markdown("## Find answers")
     selected_level = st.selectbox("Search in", LEVELS, index=0)
     st.markdown("### Available handbooks")
@@ -86,10 +132,6 @@ with st.sidebar:
     st.markdown("---")
     st.markdown("### How it works")
     st.caption("Your question is matched with relevant handbook passages. Answers include the source document and page when available.")
-    if st.button("Clear conversation", use_container_width=True):
-        st.session_state.messages = []
-        st.rerun()
-    st.markdown("---")
     st.caption("For important decisions, confirm details against the cited official handbook.")
 @st.cache_resource(show_spinner="Preparing the handbook search index…")
 def make_vectorstore():
@@ -132,10 +174,10 @@ except Exception as exc:
     st.error(f"Could not prepare the document search index: {exc}")
     st.stop()
 
-if "messages" not in st.session_state:
-    st.session_state.messages = []
+conversation = active_conversation()
+messages = conversation["messages"]
 
-if not st.session_state.messages:
+if not messages:
     st.markdown("### What would you like to know?")
     prompts = [
         "When does the Christmas break begin?",
@@ -148,7 +190,7 @@ if not st.session_state.messages:
         if cols[i % 2].button(prompt, use_container_width=True, key=f"suggestion_{i}"):
             st.session_state.pending_question = prompt
 
-for message in st.session_state.messages:
+for message in messages:
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
@@ -157,7 +199,10 @@ if not question and st.session_state.get("pending_question"):
     question = st.session_state.pop("pending_question")
 
 if question:
-    st.session_state.messages.append({"role": "user", "content": question})
+    messages.append({"role": "user", "content": question})
+    if conversation["title"] == "New chat":
+        conversation["title"] = " ".join(question.split())
+    conversation["updated_at"] = time.time()
     with st.chat_message("user"):
         st.markdown(question)
     with st.chat_message("assistant"):
@@ -201,7 +246,9 @@ if question:
             except Exception as exc:
                 answer = f"The request could not be completed: {exc}"
         st.markdown(answer)
-    st.session_state.messages.append({"role": "assistant", "content": answer})
+    messages.append({"role": "assistant", "content": answer})
+    conversation["updated_at"] = time.time()
+    st.rerun()
 
 
 
