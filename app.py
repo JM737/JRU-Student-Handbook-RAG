@@ -117,8 +117,6 @@ with st.sidebar:
             if st.button(label, key=f"open_chat_{chat['id']}", use_container_width=True):
                 st.session_state.current_chat_id = chat["id"]
                 st.rerun()
-    else:
-        st.caption("Your previous chats will appear here.")
     st.markdown("---")
     st.markdown("## Find answers")
     selected_level = st.selectbox("Search in", LEVELS, index=0)
