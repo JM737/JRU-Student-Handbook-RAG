@@ -125,7 +125,6 @@ if "messages" not in st.session_state:
 
 if not st.session_state.messages:
     st.markdown("### What would you like to know?")
-    st.caption("Choose a question to get started, or type your own below.")
     prompts = [
         "When does the Christmas break begin?",
         "What are the enrollment requirements?",
