@@ -42,17 +42,20 @@ st.markdown("""
 .hero p { color:#e7eef9 !important; margin:0; font-size:1rem; }
 h2, h3 { color:var(--navy); }
 p, label, [data-testid="stCaptionContainer"] { color:var(--muted); }
-[data-testid="stChatMessage"] { background:#152235; color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:.85rem 1rem; box-shadow:0 3px 12px rgba(21,41,71,.04); }
+[data-testid="stChatMessage"] { background:#152235; color:var(--ink); border:1px solid var(--line); border-radius:16px; padding:.85rem 1rem; box-shadow:0 3px 12px rgba(21,41,71,.04); transition:border-color .22s ease, box-shadow .22s ease; }
 [data-testid="stChatMessage"] p, [data-testid="stChatMessage"] li { color:var(--ink); }
-[data-testid="stChatInput"] { background:#152235; border:1px solid #bdcadd; border-radius:14px; }
+[data-testid="stChatInput"] { background:#152235; border:1px solid #bdcadd; border-radius:14px; transition:border-color .22s ease, box-shadow .22s ease; }
 [data-testid="stChatInput"] textarea { color:var(--ink) !important; }
+[data-testid="stChatInput"]:focus-within { border-color:#8fb7f0; box-shadow:0 0 0 3px rgba(143,183,240,.14); }
 [data-testid="stChatInput"] textarea::placeholder { color:#68778b !important; opacity:1; }
 [data-testid="stSelectbox"] div[data-baseweb="select"] > div { background:#152235; border-color:#3b506b; color:var(--ink); }
 [data-testid="stSelectbox"] input { color:var(--ink); }
-[data-testid="stButton"] button { background:#17263b; color:#e8eef8; border:1px solid #3b506b; border-radius:12px; min-height:3.2rem; font-weight:600; transition:all .16s ease; }
-[data-testid="stButton"] button:hover { background:#233a59; border-color:#8fb7f0; color:#fff; transform:translateY(-1px); }
-[data-testid="stButton"] button:focus { box-shadow:0 0 0 3px rgba(18,49,95,.18); }
+[data-testid="stButton"] button { background:#17263b; color:#e8eef8; border:1px solid #3b506b; border-radius:12px; min-height:3.2rem; font-weight:600; transition:background-color .24s cubic-bezier(.2,.8,.2,1), border-color .24s cubic-bezier(.2,.8,.2,1), color .24s cubic-bezier(.2,.8,.2,1), box-shadow .24s cubic-bezier(.2,.8,.2,1), transform .24s cubic-bezier(.2,.8,.2,1); }
+[data-testid="stButton"] button:hover { background:#233a59; border-color:#8fb7f0; color:#fff; transform:translateY(-2px); box-shadow:0 5px 14px rgba(0,0,0,.18); }
+[data-testid="stButton"] button:active { transform:translateY(0); box-shadow:0 2px 6px rgba(0,0,0,.14); }
+[data-testid="stButton"] button:focus-visible { box-shadow:0 0 0 3px rgba(143,183,240,.22); }
 [data-testid="stAlert"] p { color:inherit; }
+@media (prefers-reduced-motion: reduce) { [data-testid="stButton"] button, [data-testid="stChatInput"], [data-testid="stChatMessage"] { transition:none !important; } [data-testid="stButton"] button:hover, [data-testid="stButton"] button:active { transform:none; } }
 @media (max-width:640px) { .block-container { padding:1rem 1rem 5rem; } .hero { padding:1.2rem; border-radius:14px; } }
 </style>
 <div class="hero"><div class="hero-brand">JOSE RIZAL UNIVERSITY | STUDENT SERVICES</div><h1>Student Handbook Assistant</h1><p>Find guidance in official JRU handbooks, student guides, and academic calendars.</p></div>
