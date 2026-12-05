@@ -58,7 +58,7 @@ p, label, [data-testid="stCaptionContainer"] { color:var(--muted); }
 @media (prefers-reduced-motion: reduce) { [data-testid="stButton"] button, [data-testid="stChatInput"], [data-testid="stChatMessage"] { transition:none !important; } [data-testid="stButton"] button:hover, [data-testid="stButton"] button:active { transform:none; } }
 @media (max-width:640px) { .block-container { padding:1rem 1rem 5rem; } .hero { padding:1.2rem; border-radius:14px; } }
 </style>
-<div class="hero"><div class="hero-brand">JOSE RIZAL UNIVERSITY | STUDENT SERVICES</div><h1>Student Handbook Assistant</h1><p>Find guidance in official JRU handbooks, student guides, and academic calendars.</p></div>
+<div class="hero"><div class="hero-brand">JOSE RIZAL UNIVERSITY | STUDENT SERVICES</div><h1>Student Handbook Assistant</h1></div>
 """, unsafe_allow_html=True)
 
 with st.sidebar:
