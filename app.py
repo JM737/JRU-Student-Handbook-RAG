@@ -149,8 +149,27 @@ if question:
     with st.chat_message("assistant"):
         with st.spinner("Searching JRU documents…"):
             try:
-                search_filter = None if selected_level == "All handbooks" else {"level": selected_level}
-                docs = vectorstore.similarity_search(question, k=4, filter=search_filter)
+                if selected_level == "All handbooks":
+                    # A global top-4 search can let repeated passages from one
+                    # handbook crowd out useful evidence in another. Search each
+                    # source independently to preserve the coverage users get when
+                    # they select handbooks one at a time.
+                    handbook_sources = sorted(
+                        path.name
+                        for path in DOCS_DIR.rglob("*")
+                        if path.is_file() and path.suffix.lower() in {".pdf", ".txt", ".md"}
+                    )
+                    docs = []
+                    for source in handbook_sources:
+                        docs.extend(
+                            vectorstore.similarity_search(
+                                question, k=4, filter={"source": source}
+                            )
+                        )
+                else:
+                    docs = vectorstore.similarity_search(
+                        question, k=4, filter={"level": selected_level}
+                    )
                 if not docs:
                     answer = "I couldn't find relevant passages in the selected handbook. Try another document filter or choose All handbooks."
                 else:
@@ -158,7 +177,7 @@ if question:
                     response = Groq(api_key=key).chat.completions.create(
                         model=MODEL, temperature=0, max_completion_tokens=700,
                         messages=[
-                            {"role": "system", "content": "You are a JRU student handbook assistant. Answer using only the supplied context. If unsupported, say you could not find the answer in the available documents. Be clear and concise."},
+                            {"role": "system", "content": "You are a JRU student handbook assistant. Answer using only the supplied context. For questions about who holds a role, check administration or officer lists and pair each title with the adjacent person's name. If the context supports an answer, answer directly; if unsupported, say you could not find the answer in the available documents. Be clear and concise."},
                             {"role": "user", "content": f"Question: {question}\n\nRetrieved context:\n{context}"},
                         ],
                     )
